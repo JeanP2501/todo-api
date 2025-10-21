@@ -60,10 +60,11 @@ public class TareaCargaMasivaProcessor implements CargaMasivaProcessor<TareaDto>
                 
                 String[] fields = line.split(";"); // controlar para comas normal
                 
-                if (fields.length >= 2) { // 2 indica la cantidad de datos
+                if (fields.length >= 2) { // 2 indica la cantidad de datos (SIEMPRE MODIFICAR)
                 	TareaDto user = TareaDto.builder()
-                            .descripcion(fields[0].trim())
-                            .prioridad(fields[1].trim())                            
+                			.titulo(fields[0].trim())
+                            .descripcion(fields[1].trim())
+                            .prioridad(fields[2].trim())                            
                             .build();
                     users.add(user);
                 }

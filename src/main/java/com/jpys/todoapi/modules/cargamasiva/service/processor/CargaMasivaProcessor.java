@@ -20,6 +20,16 @@ public interface CargaMasivaProcessor<T> {
     List<T> parseFile(MultipartFile file) throws Exception;
     
     /**
+     * NUEVO: Parsea el archivo desde un byte array
+     * Este método se usa para procesamiento asíncrono real
+     */
+    default List<T> parseFile(byte[] fileContent, String originalFilename) throws Exception {
+        // Implementación por defecto que convierte byte[] a MultipartFile temporal
+        // Los procesadores pueden sobrescribir este método para optimización
+        return parseFile(new InMemoryMultipartFile(fileContent, originalFilename));
+    }
+    
+    /**
      * Valida un registro individual
      */
     void validateRecord(T record, int rowNumber) throws ValidationException;

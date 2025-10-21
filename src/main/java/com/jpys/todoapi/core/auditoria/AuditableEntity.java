@@ -19,25 +19,25 @@ import lombok.Data;
 public abstract class AuditableEntity {
 	
     @CreatedDate
-    @Column(name = "fechaCreacion", nullable = false, updatable = false)
+    @Column(name = "FECHACREACION", nullable = false, updatable = false)
     private LocalDateTime fechaCreacion;
     
     @LastModifiedDate
-    @Column(name = "fechaModificacion")
+    @Column(name = "FECHAMODIFICACION")
     private LocalDateTime fechaModificacion;
     
     @CreatedBy
-    @Column(name = "creadoPor", length = 100, updatable = false)
+    @Column(name = "CREADOPOR", length = 100, updatable = false)
     private String creadoPor;
     
     @LastModifiedBy
-    @Column(name = "modificadoPor", length = 100)
+    @Column(name = "MODIFICADOPOR", length = 100)
     private String modificadoPor;
     
-    @Column(name = "eliminadoPor", length = 100, updatable = false)
+    @Column(name = "ELIMINADOPOR", length = 100, updatable = false)
     private String eliminadoPor;
     
-    @Column(name = "fechaEliminacion")
+    @Column(name = "FECHAELIMINACION")
     private LocalDateTime fechaEliminacion;
 
 }

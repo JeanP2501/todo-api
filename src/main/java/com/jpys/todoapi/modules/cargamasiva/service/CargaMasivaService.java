@@ -1,10 +1,12 @@
 package com.jpys.todoapi.modules.cargamasiva.service;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -79,8 +81,27 @@ public class CargaMasivaService {
         
         log.info("Carga masiva registrada con ID: {}", job.getId());
         
-        // PASO 3: Ejecutar el procesamiento de forma asíncrona
-        processUploadAsync(file, job.getId(), type);
+        try {
+            byte[] fileContent = file.getBytes();
+            String originalFilename = file.getOriginalFilename();
+            
+            // Pasar el byte array al método asíncrono
+            processUploadAsync(fileContent, originalFilename, job.getId(), type);
+            
+        } catch (IOException e) {
+            log.error("Error leyendo el archivo: {}", e.getMessage());
+            job.setEstadoCarga(UploadStatus.FAILED);
+            job.setErrorMessage("Error leyendo el archivo: " + e.getMessage());
+            jobRepository.save(job);
+            
+            return CargaMasivaResponse.builder()
+                    .id(job.getId())
+                    .estadoCarga(UploadStatus.FAILED)
+                    .message("Error al leer el archivo: " + e.getMessage())
+                    .build();
+        }
+        
+        log.info("Retornando respuesta inmediata al usuario - El procesamiento continúa en background");
         
         // Retornar 200 OK con el ID del proceso
         return CargaMasivaResponse.builder()
@@ -94,7 +115,7 @@ public class CargaMasivaService {
      * PASO 3: Procesa la carga de forma asíncrona
      */
     @Async("bulkUploadExecutor")
-    public void processUploadAsync(MultipartFile file, Integer jobId, UploadType type) {
+    public void processUploadAsync(byte[] fileContent, String originalFilename, Integer jobId, UploadType type) {
         log.info("Iniciando procesamiento asíncrono - JobId: {}", jobId);
         
         CargaMasiva job = jobRepository.findById(jobId)
@@ -112,7 +133,7 @@ public class CargaMasivaService {
             CargaMasivaProcessor processor = processors.get(type);
             
             // Parsear el archivo
-            List<?> records = processor.parseFile(file);
+            List<?> records = processor.parseFile(fileContent, originalFilename);
             job.setTotalProcesados(records.size());
             jobRepository.save(job);
             
@@ -159,6 +180,15 @@ public class CargaMasivaService {
             CargaMasivaProcessor<T> processor, 
             CargaMasiva job,
             List<CargaMasivaError> errorList) {
+    	
+    	try {
+    		log.info("=============DELAY 15 SEG=============");
+			TimeUnit.SECONDS.sleep(15);
+			log.info("=============FIN DEL DELAY=============");
+		} catch (InterruptedException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
         
         List<Object> currentBatch = new ArrayList<>();
         int rowNumber = 1;
